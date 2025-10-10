@@ -57,13 +57,13 @@ module.exports = grammar(C, {
     until_statement: $ => seq(
       'until',
       field('condition', $.parenthesized_expression),
-      field('body', $._statement),
+      field('body', $.statement),
     ),
 
     acquire_statement: $ => prec.right(seq(
       'acquire',
       field('item', $.parenthesized_expression),
-      field('body', $._statement),
+      field('body', $.statement),
       optional($.catch_clause),
     )),
 
@@ -71,7 +71,7 @@ module.exports = grammar(C, {
       'catch',
       optional(seq(
         '(',
-        field('event', $._expression),
+        field('event', $.expression),
         ')',
       )),
       field('body', $.compound_statement),
@@ -80,7 +80,7 @@ module.exports = grammar(C, {
     monitor_statement: $ => prec.right(seq(
       'monitor',
       field('item', $.parenthesized_expression),
-      field('body', $._statement),
+      field('body', $.statement),
       repeat($.catch_clause),
     )),
 
