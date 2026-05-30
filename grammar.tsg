@@ -1,0 +1,75 @@
+// NQC grammar for tree-sitter (native DSL).
+// Extends tree-sitter-c.
+
+let c = inherit("../tree-sitter-c/grammar.tsg")
+
+grammar {
+    language: "nqc",
+    inherits: c,
+}
+
+override rule _top_level_item {
+    choice(c::_top_level_item, task_definition)
+}
+
+override rule _non_case_statement {
+    choice(
+        c::_non_case_statement,
+        until_statement, acquire_statement, monitor_statement,
+        start_statement, stop_statement,
+    )
+}
+
+override rule _top_level_statement {
+    choice(
+        c::_top_level_statement,
+        until_statement, acquire_statement, monitor_statement,
+        start_statement, stop_statement,
+    )
+}
+
+rule task_definition {
+    seq(
+        "task",
+        identifier,
+        field(parameters, parameter_list),
+        field(body, compound_statement),
+    )
+}
+
+rule subroutine_definition {
+    seq("sub", identifier, "(", ")", field(body, compound_statement))
+}
+
+rule until_statement {
+    seq("until", field(condition, parenthesized_expression), field(body, statement))
+}
+
+rule acquire_statement {
+    prec_right(0, seq(
+        "acquire",
+        field(item, parenthesized_expression),
+        field(body, statement),
+        optional(catch_clause),
+    ))
+}
+
+rule catch_clause {
+    seq(
+        "catch",
+        optional(seq("(", field(event, expression), ")")),
+        field(body, compound_statement),
+    )
+}
+
+rule monitor_statement {
+    prec_right(0, seq(
+        "monitor",
+        field(item, parenthesized_expression),
+        field(body, statement),
+        repeat(catch_clause),
+    ))
+}
+
+rule start_statement { seq("start", field(task, identifier)) }
+rule stop_statement { seq("stop", field(task, identifier)) }
