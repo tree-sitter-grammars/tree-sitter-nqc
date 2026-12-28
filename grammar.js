@@ -4,15 +4,12 @@
  * @license MIT
  */
 
-/* eslint-disable arrow-parens */
-/* eslint-disable camelcase */
-/* eslint-disable-next-line spaced-comment */
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-const C = require('tree-sitter-c/grammar');
+import C from 'tree-sitter-c/grammar.js';
 
-module.exports = grammar(C, {
+export default grammar(C, {
   name: 'nqc',
 
   rules: {
