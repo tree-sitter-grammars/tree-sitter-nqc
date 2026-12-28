@@ -1,36 +1,42 @@
-// swift-tools-version:5.3
+// swift-tools-version:5.6
+
+import Foundation
 import PackageDescription
+
+let dir = Context.packageDirectory
+var sources = ["src/parser.c"]
+if FileManager.default.fileExists(atPath: "\(dir)/src/scanner.c") {
+    sources.append("src/scanner.c")
+}
 
 let package = Package(
     name: "TreeSitterNQC",
-    platforms: [.macOS(.v10_13), .iOS(.v11)],
     products: [
         .library(name: "TreeSitterNQC", targets: ["TreeSitterNQC"]),
     ],
-    dependencies: [],
+    dependencies: [
+        .package(url: "https://github.com/tree-sitter/swift-tree-sitter", from: "0.10.0"),
+    ],
     targets: [
-        .target(name: "TreeSitterNQC",
-                path: ".",
-                exclude: [
-                    "binding.gyp",
-                    "bindings",
-                    "Cargo.toml",
-                    "examples",
-                    "grammar.js",
-                    "LICENSE",
-                    "Makefile",
-                    "package.json",
-                    "README.md",
-                    "src/grammar.json",
-                    "src/node-types.json",
-                ],
-                sources: [
-                    "src/parser.c",
-                ],
-                resources: [
-                    .copy("queries")
-                ],
-                publicHeadersPath: "bindings/swift",
-                cSettings: [.headerSearchPath("src")])
-    ]
+        .target(
+            name: "TreeSitterNQC",
+            dependencies: [],
+            path: ".",
+            sources: sources,
+            resources: [
+                .copy("queries")
+            ],
+            publicHeadersPath: "bindings/swift",
+            cSettings: [.headerSearchPath("src")]
+        ),
+        .testTarget(
+            name: "TreeSitterNQCTests",
+            dependencies: [
+                .product(name: "SwiftTreeSitter", package: "swift-tree-sitter"),
+                "TreeSitterNQC",
+            ],
+            path: "bindings/swift/TreeSitterNQCTests"
+        )
+    ],
+    cLanguageStandard: .c11
 )
